@@ -3,14 +3,20 @@ services:
     image: postgres:15-alpine
     container_name: interview_db
     environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: interview_db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./database/sql:/docker-entrypoint-initdb.d
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student -d interview_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   backend:
     build: ./backend
@@ -18,12 +24,13 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql+asyncpg://user:password@db:5432/interview_db
+      - DATABASE_URL=postgresql+asyncpg://student:password@db:5432/interview_db
       - MAIL_USERNAME=${MAIL_USERNAME}
       - MAIL_PASSWORD=${MAIL_PASSWORD}
       - MAIL_FROM=${MAIL_FROM}
     depends_on:
-      - db
+      - db:
+        condition: service_healthy
     volumes:
       - ./backend:/app
     restart: unless-stopped
