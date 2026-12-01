@@ -1,4 +1,308 @@
 
+CREATE TABLE users (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
 
+
+CREATE TABLE professions (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(200) NOT NULL UNIQUE,
+    description TEXT NOT NULL
+);
+
+
+
+CREATE TABLE user_profiles (
+    user_id BIGINT PRIMARY KEY
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    full_name VARCHAR(200) NOT NULL,
+
+    experience_level VARCHAR(20) NOT NULL
+        CHECK (experience_level IN ('JUNIOR', 'MIDDLE', 'SENIOR')),
+
+    target_profession_id BIGINT
+        REFERENCES professions(id) ON DELETE SET NULL
+);
+
+
+
+CREATE TABLE skills (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+
+    skill_type VARCHAR(20) NOT NULL
+        CHECK (skill_type IN ('HARD', 'SOFT')),
+
+    description TEXT
+);
+
+
+
+CREATE TABLE user_skills (
+    user_id BIGINT NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    skill_id BIGINT NOT NULL
+        REFERENCES skills(id) ON DELETE CASCADE,
+
+    PRIMARY KEY (user_id, skill_id)
+);
+
+
+
+CREATE TABLE questions (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    profession_id BIGINT NOT NULL
+        REFERENCES professions(id) ON DELETE RESTRICT,
+
+    question_text TEXT NOT NULL,
+
+    question_type VARCHAR(20) NOT NULL
+        CHECK (question_type IN ('HARD', 'SOFT')),
+
+    difficulty VARCHAR(20) NOT NULL
+        CHECK (difficulty IN ('EASY', 'MEDIUM', 'HARD')),
+
+    expected_answer TEXT NOT NULL,
+    explanation TEXT,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+CREATE TABLE question_skills (
+    question_id BIGINT NOT NULL
+        REFERENCES questions(id) ON DELETE CASCADE,
+
+    skill_id BIGINT NOT NULL
+        REFERENCES skills(id) ON DELETE CASCADE,
+
+    PRIMARY KEY (question_id, skill_id)
+);
+
+
+
+CREATE TABLE vacancies (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    user_id BIGINT NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    title VARCHAR(255) NOT NULL,
+    company_name VARCHAR(255),
+
+    source_type VARCHAR(20) NOT NULL
+        CHECK (source_type IN ('HH', 'MANUAL')),
+
+    source_url TEXT,
+    description TEXT NOT NULL,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+CREATE TABLE vacancy_skills (
+    vacancy_id BIGINT NOT NULL
+        REFERENCES vacancies(id) ON DELETE CASCADE,
+
+    skill_id BIGINT NOT NULL
+        REFERENCES skills(id) ON DELETE CASCADE,
+
+    requirement_type VARCHAR(20) NOT NULL
+        CHECK (requirement_type IN ('REQUIRED', 'OPTIONAL')),
+
+    importance SMALLINT NOT NULL
+        CHECK (importance BETWEEN 1 AND 5),
+
+    extracted_by_ai BOOLEAN NOT NULL DEFAULT TRUE,
+
+    PRIMARY KEY (vacancy_id, skill_id)
+);
+
+
+
+CREATE TABLE interviews (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    user_id BIGINT NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    profession_id BIGINT
+        REFERENCES professions(id) ON DELETE RESTRICT,
+
+    vacancy_id BIGINT
+        REFERENCES vacancies(id) ON DELETE RESTRICT,
+
+    difficulty VARCHAR(20) NOT NULL
+        CHECK (difficulty IN ('EASY', 'MEDIUM', 'HARD')),
+
+    experience_level VARCHAR(20) NOT NULL
+        CHECK (experience_level IN ('JUNIOR', 'MIDDLE', 'SENIOR')),
+
+    interview_mode VARCHAR(20) NOT NULL
+        CHECK (interview_mode IN ('HARD', 'SOFT', 'MIXED')),
+
+    status VARCHAR(20) NOT NULL DEFAULT 'CREATED'
+        CHECK (status IN ('CREATED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')),
+
+    started_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMPTZ,
+
+    -- Интервью проводится либо по профессии, либо по вакансии
+    CONSTRAINT interview_source_check
+        CHECK (
+            (profession_id IS NOT NULL AND vacancy_id IS NULL)
+            OR
+            (profession_id IS NULL AND vacancy_id IS NOT NULL)
+        ),
+
+    -- Завершённое интервью должно иметь дату завершения
+    CONSTRAINT interview_completion_check
+        CHECK (
+            (status = 'COMPLETED' AND completed_at IS NOT NULL)
+            OR
+            (status <> 'COMPLETED' AND completed_at IS NULL)
+        )
+);
+
+
+
+CREATE TABLE interview_questions (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    interview_id BIGINT NOT NULL
+        REFERENCES interviews(id) ON DELETE CASCADE,
+
+    question_id BIGINT
+        REFERENCES questions(id) ON DELETE SET NULL,
+
+    question_text TEXT NOT NULL,
+    question_order INTEGER NOT NULL CHECK (question_order > 0),
+
+    question_type VARCHAR(20) NOT NULL
+        CHECK (question_type IN ('HARD', 'SOFT')),
+
+    UNIQUE (interview_id, question_order)
+);
+
+
+
+CREATE TABLE answers (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    interview_question_id BIGINT NOT NULL UNIQUE
+        REFERENCES interview_questions(id) ON DELETE CASCADE,
+
+    answer_text TEXT NOT NULL,
+    answered_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+CREATE TABLE evaluations (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    answer_id BIGINT NOT NULL UNIQUE
+        REFERENCES answers(id) ON DELETE CASCADE,
+
+    score NUMERIC(4, 2) NOT NULL
+        CHECK (score BETWEEN 0 AND 10),
+
+    correctness NUMERIC(4, 2)
+        CHECK (correctness BETWEEN 0 AND 10),
+
+    completeness NUMERIC(4, 2)
+        CHECK (completeness BETWEEN 0 AND 10),
+
+    clarity NUMERIC(4, 2)
+        CHECK (clarity BETWEEN 0 AND 10),
+
+    feedback TEXT,
+
+    strengths JSONB NOT NULL DEFAULT '[]'::JSONB,
+    weaknesses JSONB NOT NULL DEFAULT '[]'::JSONB,
+
+    model_name VARCHAR(200),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE reports (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    interview_id BIGINT NOT NULL UNIQUE
+        REFERENCES interviews(id) ON DELETE CASCADE,
+
+    overall_score NUMERIC(4, 2) NOT NULL
+        CHECK (overall_score BETWEEN 0 AND 10),
+
+    summary TEXT,
+
+    recommendations JSONB NOT NULL DEFAULT '[]'::JSONB,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE daily_activity (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    user_id BIGINT NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    activity_date DATE NOT NULL,
+
+    activity_type VARCHAR(30) NOT NULL
+        CHECK (activity_type IN ('LOGIN', 'INTERVIEW', 'OTHER')),
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE (user_id, activity_date, activity_type)
+);
+
+
+
+CREATE TABLE point_transactions (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    user_id BIGINT NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    points INTEGER NOT NULL,
+    reason VARCHAR(100) NOT NULL,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+CREATE INDEX idx_interviews_user_id
+    ON interviews(user_id);
+
+CREATE INDEX idx_interviews_started_at
+    ON interviews(started_at);
+
+CREATE INDEX idx_vacancies_user_id
+    ON vacancies(user_id);
+
+CREATE INDEX idx_questions_profession_id
+    ON questions(profession_id);
+
+CREATE INDEX idx_interview_questions_interview_id
+    ON interview_questions(interview_id);
+
+CREATE INDEX idx_point_transactions_user_id
+    ON point_transactions(user_id);
+
+CREATE INDEX idx_daily_activity_user_date
+    ON daily_activity(user_id, activity_date);
 
 
