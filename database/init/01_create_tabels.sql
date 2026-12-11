@@ -1,3 +1,4 @@
+-- is_archived BOOLEAN DEFAULT FALSE (архивировать интерью при удалении))
 
 CREATE TABLE users (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -26,7 +27,8 @@ CREATE TABLE user_profiles (
         CHECK (experience_level IN ('JUNIOR', 'MIDDLE', 'SENIOR')),
 
     target_profession_id BIGINT
-        REFERENCES professions(id) ON DELETE SET NULL
+        REFERENCES professions(id) ON DELETE SET NULL,
+    total_points INTEGER NOT NULL DEFAULT 0
 );
 
 
