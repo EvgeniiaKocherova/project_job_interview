@@ -1,10 +1,16 @@
+#   docker compose up -d db          — только PostgreSQL (главы 1–11)
+#   docker compose --profile nosql up -d   — плюс MongoDB, Redis, Elasticsearch (главы 12–14)
+#   docker compose down                    — остановить, данные сохранятся
+#   docker compose down -v                 — остановить и стереть данные
+
+
 services:
   db:
-    image: postgres:15-alpine
+    image: postgres:16-alpine
     container_name: interview_db
     environment:
       POSTGRES_USER: student
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_PASSWORD: student
       POSTGRES_DB: interview_db
     ports:
       - "5433:5432"
