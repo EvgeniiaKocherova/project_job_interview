@@ -50,8 +50,12 @@
   }
 }
 
-body {
+body, html {
   margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 h1,
@@ -224,8 +228,13 @@ code {
   margin: 32px 0 0;
 
   .logo {
-    height: 18px;
-  }
+  position: absolute;
+  top: 20px;
+  left: 30px;
+  font-size: 24px;
+  font-weight: bold;
+  z-index: 10;
+}
 
   a {
     color: var(--text-h);
@@ -294,3 +303,17 @@ code {
     border-right-color: var(--border);
   }
 }
+/* Базовый шрифт для всего текста (пункт 2) */
+body {
+  font-family: 'Inter', sans-serif;
+  color: #333333; /* Рекомендуемый цвет для IT-платформ [citation:2] */
+}
+
+/* Шрифт для всех заголовков (h1, h2, h3) и логотипа */
+h1, h2, h3, h4, h5, h6, .logo {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700; /* Жирное начертание для выразительности */
+}
+
+/* Если надпись "Платформа для IT-собеседований" у вас является ссылкой или имеет свой класс, 
+   можно применить шрифт и к ней, но обычно достаточно body */

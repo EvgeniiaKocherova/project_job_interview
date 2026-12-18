@@ -4,7 +4,7 @@ services:
     container_name: interview_db
     environment:
       POSTGRES_USER: student
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
       POSTGRES_DB: interview_db
     ports:
       - "5433:5432"
@@ -24,16 +24,30 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql+asyncpg://student:password@db:5432/interview_db
+      - DATABASE_URL=postgresql+asyncpg://student:${DB_PASSWORD:-password}@db:5432/interview_db
       - MAIL_USERNAME=${MAIL_USERNAME}
       - MAIL_PASSWORD=${MAIL_PASSWORD}
       - MAIL_FROM=${MAIL_FROM}
     depends_on:
-      - db:
+      db:
         condition: service_healthy
     volumes:
       - ./backend:/app
     restart: unless-stopped
 
+  # ВОТ СЮДА ДОБАВЛЕН ФРОНТЕНД (на один уровень с db и backend)
+  frontend:
+    build: ./frontend
+    container_name: interview_frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+# А блок volumes остался в самом низу и содержит только тома
 volumes:
   postgres_data:
