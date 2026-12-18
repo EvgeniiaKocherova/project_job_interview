@@ -3,9 +3,10 @@ import Login from './view/Login.vue'
 import Profile from './view/Profile.vue'
 import ForgotPassword from './view/ForgotPassword.vue'
 import ResetPassword from './view/ResetPassword.vue'
+import LandingPage from './view/LandingPage.vue' // <--- ДОБАВЬТЕ ВОТ ЭТУ СТРОКУ
 
 const routes = [
-  { path: '/', redirect: '/login' },
+  { path: '/', component: LandingPage }, // Теперь Vue знает, что это за компонент
   { path: '/login', component: Login },
   { path: '/profile', component: Profile, meta: { requiresAuth: true } },
   { path: '/forgot-password', component: ForgotPassword },
@@ -18,12 +19,16 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token')
-  if (to.meta.requiresAuth && !token) {
-    next('/login')
+  const isAuthenticated = !!localStorage.getItem('token'); 
+  
+  if (to.path === '/login' || to.path === '/') {
+    next();
+  } 
+  else if (!isAuthenticated) {
+    next('/login');
   } else {
-    next()
+    next();
   }
-})
+});
 
 export default router
