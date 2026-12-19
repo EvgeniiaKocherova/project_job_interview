@@ -1,9 +1,20 @@
 <template>
   <div class="landing-page">
+    
+    <!-- ШАПКА (Шторка) -->
+    <header class="glass-header">
+      <div class="header-container">
+        <div class="logo">Interview Platform</div>
+        <div class="auth-buttons">
+          <router-link to="/login" class="btn-login">Вход</router-link>
+          <router-link to="/login?tab=register" class="btn-register">Регистрация</router-link>
+        </div>
+      </div>
+    </header>
+
     <!-- HERO СЕКЦИЯ (Главный экран) -->
     <section class="hero-section">
       <div class="hero-content">
-        <!-- Вернули бейдж -->
         <span class="badge">Платформа для IT-собеседований</span>
         <h1 class="hero-title">Прокачай свои<br>навыки до идеала</h1>
         <p class="hero-subtitle">
@@ -22,7 +33,7 @@
       </div>
     </section>
 
-    <!-- БАННЕР (Поднят наверх) -->
+    <!-- БАННЕР -->
     <section class="fun-banner-wrapper">
       <div class="fun-banner">
         <p>Даже котики готовятся к собеседованию 🐾</p>
@@ -41,6 +52,12 @@
             <p class="about-description">
               Платформа использует передовые языковые модели для анализа ваших ответов. Вы получаете не просто оценку, а детальный разбор сильных и слабых сторон.
             </p>
+            <!-- Кнопка ИИ -->
+            <div style="margin-top: 30px;">
+              <router-link to="/ai-check" class="btn-ai">
+                <span class="ai-icon">✨</span> Проверить ответ нейросетью
+              </router-link>
+            </div>
           </div>
           <div class="about-stats">
             <div class="stat-box">
@@ -65,7 +82,6 @@
       <div class="container">
         <h2 class="section-title text-center">Как это работает?</h2>
         <div class="steps-grid">
-          
           <div class="step-card">
             <div class="step-content">
               <span class="step-label">ШАГ 01</span>
@@ -73,7 +89,6 @@
               <p>Backend, Frontend, Аналитика или менеджмент. Мы подготовили вопросы под разные направления.</p>
             </div>
           </div>
-
           <div class="step-card">
             <div class="step-content">
               <span class="step-label">ШАГ 02</span>
@@ -81,7 +96,6 @@
               <p>Отвечай на теоретические вопросы и решай практические задачи в удобном формате.</p>
             </div>
           </div>
-
           <div class="step-card">
             <div class="step-content">
               <span class="step-label">ШАГ 03</span>
@@ -89,7 +103,6 @@
               <p>Наш ИИ проанализирует твои развернутые ответы и покажет, что ты знаешь отлично, а что стоит повторить.</p>
             </div>
           </div>
-
         </div>
       </div>
     </section>
@@ -138,18 +151,20 @@
 .landing-page {
   font-family: 'Inter', sans-serif;
   color: #1F2937;
-  
-  /* Градиент на всю ширину страницы */
   background: linear-gradient(135deg, #E0F2FE 0%, #F3E8FF 100%);
   background-attachment: fixed;
-  
   width: 100%;
   overflow-x: hidden;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
 }
 
-/* Контейнер для ограничения ширины контента */
+:global(body) {
+  margin: 0;
+  padding: 0;
+}
+
 .container {
   max-width: 1200px;
   margin: 0 auto;
@@ -157,25 +172,88 @@
 }
 
 .section-title {
-  font-family: 'Bowlby One', cursive;
-  font-size: 2.5rem;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 2.2rem;
   margin-bottom: 40px;
   color: #111827;
+  font-weight: 700;
 }
 
 .text-center {
   text-align: center;
 }
 
-/* --- HERO СЕКЦИЯ (Возвращены отступы и бейдж) --- */
+/* --- ШАПКА (Шторка) --- */
+.glass-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+}
+
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #8B5CF6;
+  text-decoration: none;
+}
+
+.auth-buttons {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.btn-login {
+  color: #4B5563;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.btn-login:hover {
+  color: #8B5CF6;
+}
+
+.btn-register {
+  background-color: #8B5CF6;
+  color: white;
+  padding: 8px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.btn-register:hover {
+  background-color: #7C3AED;
+  transform: translateY(-1px);
+}
+
+/* --- HERO СЕКЦИЯ --- */
 .hero-section {
   display: flex;
   align-items: center;
   justify-content: space-between;
   max-width: 1200px;
   margin: 0 auto;
-  /* Уменьшили верхний отступ, чтобы поднять контент */
-  padding: 40px 20px; 
+  padding: 120px 20px 40px 20px; /* Увеличили верхний отступ для шапки */
   gap: 60px;
 }
 
@@ -183,7 +261,6 @@
   flex: 1;
 }
 
-/* Стили для бейджа */
 .badge {
   display: inline-block;
   background-color: #FFD166;
@@ -196,15 +273,16 @@
 }
 
 .hero-title {
-  font-family: 'Bowlby One', cursive;
-  font-size: 4rem;
-  line-height: 1.1;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 3.2rem;
+  line-height: 1.2;
   margin: 0 0 20px 0;
   color: #111827;
+  font-weight: 800;
 }
 
 .hero-subtitle {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   line-height: 1.6;
   color: #4B5563;
   margin-bottom: 40px;
@@ -216,16 +294,18 @@
   background-color: #8B5CF6;
   color: white;
   padding: 16px 40px;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-weight: 600;
+  font-family: 'Unbounded', sans-serif;
   text-decoration: none;
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
-  transition: transform 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .btn-main:hover {
   transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
 }
 
 .hero-image-container {
@@ -254,8 +334,9 @@
 
 .image-caption {
   margin-top: 30px;
-  font-family: 'Bowlby One', cursive;
+  font-family: 'Inter', sans-serif;
   font-size: 1.1rem;
+  font-weight: 600;
   text-align: center;
   color: #111827;
   line-height: 1.4;
@@ -282,12 +363,12 @@
 
 .fun-banner p {
   margin: 0;
-  font-family: 'Bowlby One', cursive;
-  font-size: 1.5rem;
-  text-transform: uppercase;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
-/* --- БЛОК "О ПЛАТФОРМЕ" (Убраны черные полосы) --- */
+/* --- БЛОК "О ПЛАТФОРМЕ" --- */
 .about-section {
   background-color: #F3F4F6;
   padding: 80px 0;
@@ -328,17 +409,43 @@
 }
 
 .stat-number {
-  font-family: 'Bowlby One', cursive;
-  font-size: 3rem;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 2.5rem;
   color: #111827;
   line-height: 1;
   margin-bottom: 5px;
+  font-weight: 800;
 }
 
 .stat-label {
   font-size: 1rem;
   color: #6B7280;
   font-weight: 500;
+}
+
+/* Кнопка ИИ */
+.btn-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: white;
+  padding: 14px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-ai:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+}
+
+.ai-icon {
+  font-size: 1.2rem;
 }
 
 /* --- БЛОК "КАК ЭТО РАБОТАЕТ" --- */
@@ -376,10 +483,11 @@
 }
 
 .step-content h3 {
-  font-family: 'Bowlby One', cursive;
-  font-size: 1.5rem;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.3rem;
   margin: 0 0 15px 0;
   color: #111827;
+  font-weight: 700;
 }
 
 .step-content p {
@@ -388,7 +496,7 @@
   margin: 0;
 }
 
-/* --- БЛОК "ПОЧЕМУ МЫ" (Убрана черная полоса) --- */
+/* --- БЛОК "ПОЧЕМУ МЫ" --- */
 .features-section {
   background-color: #FFFFFF;
   padding: 80px 0;
@@ -422,10 +530,11 @@
 }
 
 .feature-text h4 {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   margin: 0 0 10px 0;
-  font-family: 'Bowlby One', cursive;
+  font-family: 'Unbounded', sans-serif;
   color: #111827;
+  font-weight: 700;
 }
 
 .feature-text p {
