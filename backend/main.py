@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import create_db_and_tables
 from app.routers import auth, users  # Импортируем оба роутера
+from app.routers import auth, users, ai
 
 
 @asynccontextmanager
@@ -30,6 +31,7 @@ app.add_middleware(
 # 3. И только теперь подключаем роутеры (app уже существует!)
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(ai.router)
 
 @app.get("/")
 def read_root():
